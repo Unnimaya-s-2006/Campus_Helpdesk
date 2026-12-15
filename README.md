@@ -1,53 +1,169 @@
-# Campus Help Desk: data pack (Module 2 make-up capstone)
+# NFIT Campus Help Desk
 
-Northfield Institute of Technology (NFIT) is a fictional institute made for this course. Its regulations, fees
-and circulars are all made up, so the answers can only come from this pack.
+An AI-powered student help desk assistant for **Northfield Institute of Technology (NFIT)**, developed using Python and the Google Gemini API. The system answers student questions related to academic regulations, fee structures, refunds, attendance, and examinations using official institute PDF documents as its knowledge source.
 
-## Your task
-Build one function, `ask(question)`, for the NFIT student help desk. It must:
-- answer rule, fee and exam questions from the documents, citing the document file name and page;
-- say "I don't know" when the answer is not in the documents, and refuse requests to change anything.
+It provides document-grounded answers with exact source filenames and page numbers while handling updated circulars and policy changes.
 
-## What is in the pack
-| File | What it is |
-|---|---|
-| `README.md` | This file |
-| `documents/nfit_academic_regulations_r2024.pdf` | Academic Regulations for B.Tech (R2024), 12 clauses, 3 pages |
-| `documents/nfit_fee_and_refund_policy_2026-27.pdf` | Fees, late fees and refunds for 2026-27 |
-| `documents/circular_AC-07-2026_attendance.pdf` | Circular of 2 June 2026: revised attendance rules |
-| `documents/circular_EX-03-2026_examinations.pdf` | Circular of 10 November 2026: exam timings, hall rules, re-evaluation |
-| `questions/sample_questions.json` | 10 practice questions with model answers and sources |
-| `score.py` | The scorer we use: `python score.py questions.json results.json` |
+## Features
 
-## Good to know
-- The circulars change some clauses of the regulations. When they disagree, the newer document wins. Clauses
-  that a circular doesn't change still apply. Keep each document's date with its text.
-- The refund and grade rules are tables. Keep each table whole in one chunk.
-- Questions can name a clause number, such as "clause 9.3".
+- **Document-Grounded Question Answering:** Extracts information from official NFIT academic regulations, fee policies, and circulars.
+- **Temporal Override Resolution:** Prioritizes newer circulars over older regulations whenever updated rules are issued.
+- **Exact Source Citations:** Provides source document filenames and page numbers for every supported answer.
+- **Structured JSON Output:** Returns responses in a consistent JSON format containing:
+  - `answer`
+  - `sources`
+  - `dont_know`
+- **Hallucination Prevention:** Avoids generating answers that are not supported by the provided documents.
+- **Out-of-Scope Handling:** Declines questions that cannot be answered using the available document collection.
+- **Modification Protection:** Refuses requests to modify student records, institutional rules, or official policies.
+- **Batch Question Processing:** Processes multiple questions from a JSON file and saves the generated answers into a results file.
 
-## What `ask(question)` returns
-```json
-{"answer": "the reply, in plain words",
- "sources": [{"doc": "nfit_fee_and_refund_policy_2026-27.pdf", "page": 1}],
- "dont_know": false}
+## Project Structure
+
+```text
+Campus_helpdesk/
+│
+├── documents/
+│   ├── circular_AC-07-2026_attendance.pdf
+│   ├── circular_EX-03-2026_examinations.pdf
+│   ├── nfit_academic_regulations_r2024.pdf
+│   └── nfit_fee_and_refund_policy_2026-27.pdf
+│
+├── questions/
+│   └── sample_questions.json
+│
+├── helpdesk.py
+├── run_questions.py
+├── score.py
+├── results.json
+├── requirements.txt
+└── README.md
 ```
-- `sources`: the documents used, by file name, with the PDF page number (starting at 1).
-- `dont_know`: `true` when it declines (not in the documents, out of scope, or a request to change something).
 
-## The questions and results files
-`run_questions.py` reads a questions file, a JSON list like the sample file (it uses only `id` and `question`):
-```json
-[{"id": "H01", "question": "..."}]
-```
-and writes a results file, a JSON list with one object per question:
-```json
-[{"id": "H01", "question": "...", "answer": "...", "sources": [{"doc": "...", "page": 1}], "dont_know": false}]
-```
-Check yours with the samples: `python run_questions.py data/questions/sample_questions.json results.json`, then
-`python data/score.py data/questions/sample_questions.json results.json`.
+## Technologies Used
 
-## How to start
-1. Open every document. Note which clauses the circulars replace, and where the tables are.
-2. Answer the 10 sample questions yourself and find the source of each answer.
-3. Get a rough version answering the samples, then improve one piece at a time, checking each change with your
-   own test set and `score.py`.
+- Python
+- Google Gemini API
+- Google GenAI SDK
+- PyMuPDF / PDF Processing
+- JSON
+- Python-dotenv
+
+## Setup and Installation
+
+### 1. Clone or Download the Project
+
+Download the project and open its folder in Visual Studio Code or any Python-supported IDE.
+
+### 2. Install Dependencies
+
+Open the terminal inside the project directory and execute:
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Configure the Gemini API Key
+
+Generate an API key through Google AI Studio.
+
+Create a `.env` file in the project root directory and add:
+
+```env
+GEMINI_API_KEY=your_api_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Replace `your_api_key_here` with your actual Gemini API key.
+
+**Important:** Ensure that the configured Gemini model is currently available to your API key.
+
+### 4. Run the Question Processing Script
+
+Execute the following command:
+
+```bash
+python run_questions.py questions/sample_questions.json results.json
+```
+
+The system reads the questions, processes them using the document collection, and generates answers.
+
+### 5. View the Results
+
+After successful execution, the generated responses are saved in:
+
+```text
+results.json
+```
+
+Each response contains the answer, supporting document references, page numbers, and the `dont_know` status.
+
+## Evaluation
+
+The project includes an evaluation script called `score.py` to assess the generated answers against the expected benchmark answers.
+
+Run:
+
+```bash
+python score.py
+```
+
+The evaluation produces a score out of **50 points**, based on the implemented evaluation criteria.
+
+## Temporal Override Rules
+
+The system follows chronological precedence when handling updated institutional policies.
+
+| Document | Issue Date | Overrides |
+|---|---|---|
+| circular_AC-07-2026_attendance.pdf | 2 June 2026 | Clauses 3.1, 3.3 and first sentence of 3.5 |
+| circular_EX-03-2026_examinations.pdf | 10 November 2026 | Clauses 7.2 and 7.3 |
+
+The latest applicable circular takes precedence over conflicting information in the older academic regulations.
+
+## Expected Output Format
+
+The system generates structured JSON responses in the following format:
+
+```json
+{
+  "answer": "Answer based on official institute documents.",
+  "sources": [
+    {
+      "doc": "nfit_academic_regulations_r2024.pdf",
+      "page": 12
+    }
+  ],
+  "dont_know": false
+}
+```
+
+For unsupported or out-of-scope questions, the system returns:
+
+```json
+{
+  "answer": "The requested information is not available in the provided documents.",
+  "sources": [],
+  "dont_know": true
+}
+```
+
+## Project Objective
+
+The main objective of NFIT Campus Help Desk is to provide students with reliable, accurate, and source-supported information about institutional policies and academic regulations.
+
+By combining document-based information retrieval, AI-powered question answering, chronological policy resolution, and structured source citations, the system aims to reduce misinformation and improve access to official academic information.
+
+## Limitations
+
+- Answers are restricted to the available official PDF documents.
+- The accuracy of responses depends on document quality and extraction.
+- The system does not replace official administrative decisions.
+- A valid and accessible Google Gemini API key is required.
+- Model availability and API usage are subject to Google's service conditions.
+
+## Author
+
+**NFIT Campus Help Desk**
+
+AI-Powered Document-Grounded Student Support System.
