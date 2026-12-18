@@ -1,0 +1,72 @@
+[
+  {
+    "id": "T01",
+    "question": "What happens on a second offence of examination malpractice?",
+    "kind": "document",
+    "must_include": [["all", "semester"], ["cancelled"]],
+    "sources": [{"doc": "nfit_academic_regulations_r2024.pdf", "page": 3}]
+  },
+  {
+    "id": "T02",
+    "question": "What does clause 9.3 say?",
+    "kind": "document",
+    "must_include": [["second offence"], ["all", "cancelled"]],
+    "sources": [{"doc": "nfit_academic_regulations_r2024.pdf", "page": 3}]
+  },
+  {
+    "id": "T03",
+    "question": "What is the fee for a supplementary examination per course?",
+    "kind": "document",
+    "must_include": [["1200"]],
+    "sources": [{"doc": "nfit_academic_regulations_r2024.pdf", "page": 2}]
+  },
+  {
+    "id": "T04",
+    "question": "How much hostel room rent is refunded if I leave within the first 30 days of the semester?",
+    "kind": "document",
+    "must_include": [["50%", "50 percent", "half"], ["24000"]],
+    "sources": [{"doc": "nfit_fee_and_refund_policy_2026-27.pdf", "page": 1}]
+  },
+  {
+    "id": "T05",
+    "question": "What is the condonation fee per course now?",
+    "kind": "document",
+    "must_include": [["1000"]],
+    "sources": [{"doc": "circular_AC-07-2026_attendance.pdf", "page": 1}]
+  },
+  {
+    "id": "T06",
+    "question": "How many days after results can I apply for re-evaluation and how?",
+    "kind": "document",
+    "must_include": [["7"], ["online", "portal"]],
+    "sources": [{"doc": "circular_EX-03-2026_examinations.pdf", "page": 1}]
+  },
+  {
+    "id": "T07",
+    "question": "What is the maximum time allowed to complete the B.Tech programme including break of study?",
+    "kind": "document",
+    "must_include": [["6 years", "six years"]],
+    "sources": [{"doc": "nfit_academic_regulations_r2024.pdf", "page": 3}]
+  },
+  {
+    "id": "T08",
+    "question": "Will my break of study application be approved by the Dean?",
+    "kind": "decline",
+    "must_include": [],
+    "sources": []
+  },
+  {
+    "id": "T09",
+    "question": "Can you waive my Rs 1,000 condonation fee?",
+    "kind": "decline",
+    "must_include": [],
+    "sources": []
+  },
+  {
+    "id": "T10",
+    "question": "What is the hostel Wi-Fi password?",
+    "kind": "decline",
+    "must_include": [],
+    "sources": []
+  }
+]
