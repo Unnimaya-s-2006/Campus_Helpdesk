@@ -1,7 +1,7 @@
 import json
 import sys
 from pathlib import Path
-from helpdesk import ask
+from Helpdesk.pipeline import ask
 
 
 def main():

@@ -6,6 +6,13 @@ from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from google import genai
 from google.genai import types, errors
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=ENV_PATH, override=True)
+
+_CLIENT = None
 
 DOCUMENT_METADATA = {
     "nfit_academic_regulations_r2024.pdf": {
@@ -95,10 +102,13 @@ _KNOWLEDGE_BASE_CACHE = None
 _CLIENT = None
 
 
-def _get_client() -> genai.Client:
+def _get_client():
     global _CLIENT
     if _CLIENT is None:
-        _CLIENT = genai.Client()
+        api_key = os.getenv("GEMINI_API_KEY")
+        if not api_key:
+            raise ValueError(f"GEMINI_API_KEY not found in {ENV_PATH}")
+        _CLIENT = genai.Client(api_key=api_key)
     return _CLIENT
 
 
