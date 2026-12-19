@@ -29,10 +29,20 @@ Campus_helpdesk/
 │   ├── nfit_academic_regulations_r2024.pdf
 │   └── nfit_fee_and_refund_policy_2026-27.pdf
 │
+├── eval/
+│   ├── evaluate.py
+│   ├── experiments.md
+│   └── test_set.json
+│
+├── Helpdesk/
+│   └── pipeline.py
+│
 ├── questions/
 │   └── sample_questions.json
 │
-├── helpdesk.py
+├── .env.example
+├── .gitignore
+├── ask.py
 ├── run_questions.py
 ├── score.py
 ├── results.json
@@ -45,7 +55,8 @@ Campus_helpdesk/
 - Python
 - Google Gemini API
 - Google GenAI SDK
-- PyMuPDF / PDF Processing
+- pypdf (`PdfReader`)
+- Pydantic
 - JSON
 - Python-dotenv
 
@@ -78,9 +89,15 @@ Replace `your_api_key_here` with your actual Gemini API key.
 
 **Important:** Ensure that the configured Gemini model is currently available to your API key.
 
-### 4. Run the Question Processing Script
+### 4. Ask a Single Question or Run the Batch Script
 
-Execute the following command:
+Ask a single question:
+
+```bash
+python ask.py "What is the minimum attendance required?"
+```
+
+Or process the full benchmark file:
 
 ```bash
 python run_questions.py questions/sample_questions.json results.json
@@ -100,12 +117,18 @@ Each response contains the answer, supporting document references, page numbers,
 
 ## Evaluation
 
-The project includes an evaluation script called `score.py` to assess the generated answers against the expected benchmark answers.
+The project includes `score.py` to evaluate generated answers against the sample benchmark, plus a custom benchmark in `eval/`.
 
-Run:
+Score the sample benchmark:
 
 ```bash
-python score.py
+python score.py questions/sample_questions.json results.json
+```
+
+Run the custom test suite:
+
+```bash
+python eval/evaluate.py
 ```
 
 The evaluation produces a score out of **50 points**, based on the implemented evaluation criteria.

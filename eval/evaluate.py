@@ -2,7 +2,7 @@ import json
 import sys
 from pathlib import Path
 
-# Add root Campus_helpdesk folder to path so it imports your existing helpdesk.py and score.py
+# Add project root to path so it imports Helpdesk.pipeline and score.py
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 

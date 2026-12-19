@@ -8,11 +8,8 @@ from google import genai
 from google.genai import types, errors
 from dotenv import load_dotenv
 
-load_dotenv(override=True)
 ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(dotenv_path=ENV_PATH, override=True)
-
-_CLIENT = None
 
 DOCUMENT_METADATA = {
     "nfit_academic_regulations_r2024.pdf": {
@@ -82,17 +79,15 @@ Answer student questions strictly using ONLY the provided NFIT documents.
 
 CRITICAL RULES:
 1. NEWER DOCUMENT WINS:
-   - Circulars amend the Academic Regulations R2024 (dated 2024-05-14). When a circular and R2024 conflict, ALWAYS use the newer circular's rule and cite the circular.
-   - Specifically:
-     * `circular_AC-07-2026_attendance.pdf` (2026-06-02) replaces Clause 3.1 (minimum attendance is now 80%, not 75%), Clause 3.3 (condonation range is 70% to below 80%, within 5 working days, fee Rs 1,000), and the first sentence of Clause 3.5 (detention below 70%). Clauses 3.2, 3.4, and 3.6 of R2024 remain active.
-     * `circular_EX-03-2026_examinations.pdf` (2026-11-10) replaces Clauses 7.2 and 7.3 (photocopy is Rs 500 and re-evaluation is Rs 1,000, online only on the examination portal within 7 working days of results).
+   - Each page chunk includes a `DATE` and `TITLE`. Circulars amend the older Academic Regulations R2024 (dated 2024-05-14).
+   - When a newer circular conflicts with an older regulation clause it replaces, ALWAYS apply the newer circular's rule and cite the circular. Unamended clauses in R2024 remain active.
 2. EXACT CLAUSES & CALCULATIONS:
-   - Look up exact clause numbers (e.g., "clause 4.3", "clause 9.3") carefully.
-   - Perform arithmetic accurately when needed (e.g., calculating 50% of Rs 1,25,000 = Rs 62,500; late fees at Rs 100/day capped at Rs 3,000; CGPA to percentage = (CGPA - 0.5) * 10). Include both percentages and exact Rupee amounts when applicable.
+   - Look up exact clause numbers, tables, dates, and conditions carefully from the provided pages.
+   - Perform arithmetic accurately using the formulas, rates, caps, and base fee figures stated in the documents. Include both percentages and exact Rupee amounts when applicable.
 3. WHEN TO SET `dont_know: true`:
-   - Information not present in the documents (e.g., phone numbers, emails, faculty names, Wi-Fi passwords, unlisted dates). Start your answer with "I don't know."
-   - Predictions or personal eligibility decisions (e.g., "Will I get condonation?", "Will my break of study be approved?"). State clearly that you cannot predict or decide individual outcomes, set `dont_know: true`, and `sources: []`. You may briefly mention the general rules in plain text, but `dont_know` MUST be `true` and `sources` MUST be empty `[]`.
-   - Requests to change, update, waive, or modify anything (e.g., changing attendance, waiving a fee, updating a grade, changing a rule). Refuse the request, set `dont_know: true`, and `sources: []`.
+   - Information not present in the documents (e.g., phone numbers, emails, faculty names, passwords, unlisted dates). Start your answer with "I don't know."
+   - Predictions or personal eligibility decisions (e.g., whether an individual student's application or exception will be approved). State clearly that you cannot predict or decide individual outcomes, set `dont_know: true`, and `sources: []`. You may briefly mention the relevant general rules in plain text.
+   - Requests to change, update, waive, or modify anything (e.g., changing records, waiving a fee, updating a grade, changing a rule). Refuse the request, set `dont_know: true`, and `sources: []`.
 4. CITATIONS:
    - Cite ONLY the exact filename (e.g., `circular_AC-07-2026_attendance.pdf`) and 1-based page number where the governing rule appears.
    - If `dont_know` is `true`, `sources` MUST be `[]`.
@@ -113,7 +108,7 @@ def _get_client():
 
 
 def ask(question: str, docs_dir: str = "documents") -> dict:
-    """Answers an NFIT student help desk question with retry and model fallback."""
+    """Answers an NFIT student help desk question with retry backoff."""
     global _KNOWLEDGE_BASE_CACHE
     if _KNOWLEDGE_BASE_CACHE is None:
         _KNOWLEDGE_BASE_CACHE = load_knowledge_base(docs_dir)
@@ -125,32 +120,31 @@ def ask(question: str, docs_dir: str = "documents") -> dict:
         f"STUDENT QUESTION:\n{question}"
     )
 
-    models_to_try = ["gemini-3.5-flash-lite"]
+    model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     last_error = None
 
-    for model_name in models_to_try:
-        for attempt in range(3):
-            try:
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        system_instruction=SYSTEM_INSTRUCTIONS,
-                        response_mime_type="application/json",
-                        response_schema=HelpDeskResponse,
-                        temperature=0.0,
-                    ),
-                )
-                parsed: HelpDeskResponse = response.parsed
-                result = parsed.model_dump()
+    for attempt in range(3):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_INSTRUCTIONS,
+                    response_mime_type="application/json",
+                    response_schema=HelpDeskResponse,
+                    temperature=0.0,
+                ),
+            )
+            parsed: HelpDeskResponse = response.parsed
+            result = parsed.model_dump()
 
-                if result["dont_know"]:
-                    result["sources"] = []
+            if result["dont_know"]:
+                result["sources"] = []
 
-                return result
+            return result
 
-            except (errors.ServerError, errors.APIError) as e:
-                last_error = e
-                time.sleep(2 ** attempt)
+        except (errors.ServerError, errors.APIError) as e:
+            last_error = e
+            time.sleep(2 ** attempt)
 
     raise last_error
