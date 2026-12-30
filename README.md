@@ -4,6 +4,9 @@ An AI-powered student help desk assistant for **Northfield Institute of Technolo
 
 It provides document-grounded answers with exact source filenames and page numbers while handling updated circulars and policy changes.
 
+## demo video
+[Watch the demo](https://drive.google.com/file/d/12y-NbHoTeqWmPFv-b3zAnkY_mAQPFzE9/view?usp=sharing)
+
 ## Features
 
 - **Document-Grounded Question Answering:** Extracts information from official NFIT academic regulations, fee policies, and circulars.
